@@ -29,7 +29,8 @@ and offers the page itself.
 Audible streams with Widevine. Qt WebEngine has no Widevine of its own and borrows
 the module from a Chromium or Chrome profile, so one of those must be installed and
 have played something protected once (which is when it downloads the module). Skald
-tells you at startup if it cannot find it.
+finds the module for its architecture (x86-64 or ARM64) and hands it to Qt
+WebEngine, and tells you at startup if it cannot find it.
 
 ## Appearance
 
@@ -72,12 +73,22 @@ setting carries that value over.)
 
 Media keys work too: play/pause, and next/previous move by chapter.
 
+## Installing
+
+```sh
+./install.sh             # builds, installs to ~/.local, puts Skald in the launcher
+./uninstall.sh           # removes it; your Audible sign-in and settings stay
+./uninstall.sh --purge   # and removes the sign-in, settings and caches too
+```
+
+`install.sh` installs any missing Qt packages first (Arch), and replaces a
+`skald` pacman package or the old Rust/GTK Skald if either is still installed.
+
 ## Building
 
 ```sh
 bin/build      # qmake6 + make into build/skald
 bin/test       # backend tests, offscreen
-bin/install    # builds the package and installs it, so Skald is in the launcher
 ```
 
 ## Files

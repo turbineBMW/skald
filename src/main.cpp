@@ -38,6 +38,17 @@ public:
 };
 
 int main(int argc, char *argv[]) {
+    // Qt WebEngine looks for Widevine on its own only where an x86-64 Chrome
+    // keeps it, so on ARM (and for a module only a browser profile has) it
+    // plays nothing protected. Naming the module Skald found settles both.
+    // Read when WebEngine starts, so it is set before initialize().
+    const QString widevine = Backend::findWidevine();
+    if (!widevine.isEmpty()) {
+        QByteArray flags = qgetenv("QTWEBENGINE_CHROMIUM_FLAGS");
+        if (!flags.contains("--widevine-path"))
+            qputenv("QTWEBENGINE_CHROMIUM_FLAGS", (flags + " --widevine-path=" + widevine.toLocal8Bit()).trimmed());
+    }
+
     // Has to run before the application object exists.
     QtWebEngineQuick::initialize();
 

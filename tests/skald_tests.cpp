@@ -239,7 +239,14 @@ private slots:
     {
         QTemporaryDir dir;
         QCOMPARE(Backend::findWidevine({dir.path()}), QString());
-        const QString library = dir.path() + "/4.10.1/_platform_specific/linux_x64/libwidevinecdm.so";
+        // Another architecture's module is no use, so it is not found.
+        const QString other = Backend::widevinePlatform() == "linux_x64" ? "linux_arm64" : "linux_x64";
+        const QString foreign = dir.path() + "/4.10.2/_platform_specific/" + other + "/libwidevinecdm.so";
+        QVERIFY(QDir().mkpath(QFileInfo(foreign).absolutePath()));
+        write(foreign, "x");
+        QCOMPARE(Backend::findWidevine({dir.path()}), QString());
+        const QString library =
+            dir.path() + "/4.10.1/_platform_specific/" + Backend::widevinePlatform() + "/libwidevinecdm.so";
         QVERIFY(QDir().mkpath(QFileInfo(library).absolutePath()));
         write(library, "x");
         QCOMPARE(Backend::findWidevine({dir.path() + "/missing", dir.path()}), library);

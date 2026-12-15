@@ -1,7 +1,5 @@
 /build/
-/pkgbuild/pkg/
-/pkgbuild/src/
-*.pkg.tar.*
 # Left over from the Rust/GTK version of Skald.
 /target/
 /packaging/
+/pkgbuild/
