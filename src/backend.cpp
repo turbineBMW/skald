@@ -29,10 +29,7 @@ Backend::Backend(const QString &directory, QObject *parent)
     // Audible streams with Widevine, which Qt WebEngine borrows from a
     // Chromium or Chrome profile. Without it nothing can play, so say so.
     if (directory.isEmpty()) {
-        const QString home = QDir::homePath();
-        if (findWidevine({home + "/.config/chromium/WidevineCdm", home + "/.config/google-chrome/WidevineCdm",
-                          "/opt/google/chrome/WidevineCdm", "/usr/lib/chromium", "/usr/lib/chromium/WidevineCdm"})
-                .isEmpty())
+        if (findWidevine().isEmpty())
             m_widevineProblem = tr("Widevine was not found, so Audible cannot play. Open Chromium once and play "
                                    "something protected there, then start Skald again.");
     }
@@ -59,6 +56,21 @@ bool Backend::isSignIn(const QUrl &url) {
         || path.contains("signin") || path.contains("sign-in");
 }
 
+QString Backend::findWidevine() {
+    const QString home = QDir::homePath();
+    return findWidevine({home + "/.config/chromium/WidevineCdm", home + "/.config/google-chrome/WidevineCdm",
+                         "/opt/google/chrome/WidevineCdm", "/usr/lib/chromium", "/usr/lib/chromium/WidevineCdm"});
+}
+
+// The browser's name for this machine's architecture in a Widevine download.
+QString Backend::widevinePlatform() {
+#if defined(Q_PROCESSOR_ARM_64)
+    return QStringLiteral("linux_arm64");
+#else
+    return QStringLiteral("linux_x64");
+#endif
+}
+
 QString Backend::findWidevine(const QStringList &roots) {
     for (const auto &root : roots) {
         const QDir dir(root);
@@ -66,7 +78,8 @@ QString Backend::findWidevine(const QStringList &roots) {
             return dir.filePath("libwidevinecdm.so");
         // A browser profile keeps one directory per downloaded version.
         for (const auto &version : dir.entryList(QDir::Dirs | QDir::NoDotAndDotDot, QDir::Name | QDir::Reversed)) {
-            const QString path = dir.filePath(version + "/_platform_specific/linux_x64/libwidevinecdm.so");
+            const QString path =
+                dir.filePath(version + "/_platform_specific/" + widevinePlatform() + "/libwidevinecdm.so");
             if (QFileInfo::exists(path))
                 return path;
         }

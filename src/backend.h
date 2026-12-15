@@ -72,7 +72,11 @@ public:
     QUrl libraryUrl() const;
     QUrl playerUrl(const QString &asin) const;
     static bool isSignIn(const QUrl &url);
+    // The Widevine module from a Chromium or Chrome install or profile, or ""
+    // when there is none for this architecture.
+    static QString findWidevine();
     static QString findWidevine(const QStringList &roots);
+    static QString widevinePlatform();
     static int chapterIndexFor(const QVariantList &chapters, const QString &title, double chapterStart);
 
     // 3723 seconds as "1:02:03"; under an hour as "2:03".
